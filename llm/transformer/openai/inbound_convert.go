@@ -331,12 +331,14 @@ func ChoiceFromLLM(c llm.Choice) Choice {
 	}
 
 	if c.Message != nil {
-		msg := MessageFromLLM(*c.Message)
+		// 客户端响应只输出 reasoning_content：同时输出 reasoning 和 reasoning_content
+		// 会让按字段拼接思考内容的客户端（如 kimi-code）把每个 token 显示两遍
+		msg := MessageFromLLMWithConfig(*c.Message, ReasoningFieldContent)
 		choice.Message = &msg
 	}
 
 	if c.Delta != nil {
-		delta := MessageFromLLM(*c.Delta)
+		delta := MessageFromLLMWithConfig(*c.Delta, ReasoningFieldContent)
 		choice.Delta = &delta
 	}
 
