@@ -255,6 +255,10 @@ func (t *OutboundTransformer) TransformRequest(
 		return nil, fmt.Errorf("failed to marshal anthropic request: %w", err)
 	}
 
+	if t.config.Type == PlatformVolcengine {
+		body = shrinkImagesInBody(body)
+	}
+
 	// Add beta header for web search feature only when:
 	// 1. The legacy native web search tool is present. Versioned tools that do not
 	//    need the 2025-03-05 beta (for example web_search_20260209) are sent
