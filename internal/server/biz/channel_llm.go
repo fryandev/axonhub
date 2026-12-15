@@ -695,6 +695,15 @@ func (svc *ChannelService) buildNonDefaultEndpointOutbound(
 					EndpointPath:   ep.Path,
 				})
 			})
+		case channel.TypeVolcengine, channel.TypeVolcengineAnthropic:
+			return withAPIKey(func(provider auth.APIKeyProvider) (transformer.Outbound, error) {
+				return anthropic.NewOutboundTransformerWithConfig(&anthropic.Config{
+					Type:           anthropic.PlatformVolcengine,
+					BaseURL:        baseURL,
+					APIKeyProvider: provider,
+					EndpointPath:   ep.Path,
+				})
+			})
 		}
 
 		return withAPIKey(func(provider auth.APIKeyProvider) (transformer.Outbound, error) {
@@ -1214,13 +1223,30 @@ func (svc *ChannelService) buildChannelWithTransformer(c *ent.Channel, apiKeyOve
 		ch.Outbound = transformer
 
 		return ch, nil
-	case channel.TypeAnthropic, channel.TypeQiniuAnthropic, channel.TypeMinimaxAnthropic, channel.TypeZenmuxAnthropic, channel.TypeVolcengineAnthropic, channel.TypeAihubmixAnthropic, channel.TypeXiaomiAnthropic, channel.TypeEvolinkAnthropic:
+	case channel.TypeAnthropic, channel.TypeQiniuAnthropic, channel.TypeMinimaxAnthropic, channel.TypeZenmuxAnthropic, channel.TypeAihubmixAnthropic, channel.TypeXiaomiAnthropic, channel.TypeEvolinkAnthropic:
 		apiKeyProvider, err := getAPIKeyProvider(ch)
 		if err != nil {
 			return nil, err
 		}
 		transformer, err := anthropic.NewOutboundTransformerWithConfig(&anthropic.Config{
 			Type:           anthropic.PlatformDirect,
+			BaseURL:        c.BaseURL,
+			APIKeyProvider: apiKeyProvider,
+		})
+		if err != nil {
+			return nil, fmt.Errorf("failed to create outbound transformer: %w", err)
+		}
+
+		ch.Outbound = transformer
+
+		return ch, nil
+	case channel.TypeVolcengineAnthropic:
+		apiKeyProvider, err := getAPIKeyProvider(ch)
+		if err != nil {
+			return nil, err
+		}
+		transformer, err := anthropic.NewOutboundTransformerWithConfig(&anthropic.Config{
+			Type:           anthropic.PlatformVolcengine,
 			BaseURL:        c.BaseURL,
 			APIKeyProvider: apiKeyProvider,
 		})

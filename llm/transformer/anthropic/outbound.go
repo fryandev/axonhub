@@ -39,6 +39,7 @@ const (
 	PlatformClaudeCode  PlatformType = "claudecode"  // Claude Code CLI
 	PlatformOllama      PlatformType = "ollama"      // Ollama with Anthropic format (Bearer auth)
 	PlatformCommandCode PlatformType = "commandcode" // Command Code provider (Bearer auth)
+	PlatformVolcengine  PlatformType = "volcengine"  // Volcengine with Anthropic format (Bearer auth)
 )
 
 // Config holds all configuration for the Anthropic outbound transformer.
@@ -274,7 +275,7 @@ func (t *OutboundTransformer) TransformRequest(
 
 	if apiKey != "" {
 		// LongCat and Ollama use Bearer token authentication instead of X-API-Key
-		if t.config.Type == PlatformLongCat || t.config.Type == PlatformOllama || t.config.Type == PlatformBedrock || t.config.Type == PlatformCommandCode {
+		if t.config.Type == PlatformLongCat || t.config.Type == PlatformOllama || t.config.Type == PlatformBedrock || t.config.Type == PlatformCommandCode || t.config.Type == PlatformVolcengine {
 			authConfig = &httpclient.AuthConfig{
 				Type:   httpclient.AuthTypeBearer,
 				APIKey: apiKey,
