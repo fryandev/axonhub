@@ -234,7 +234,31 @@ func buildBaseRequest(chatReq *llm.Request, config *Config) *MessageRequest {
 		}
 	}
 
+	ensureAnswerRoom(req)
+
 	return req
+}
+
+// defaultThinkingAnswerRoomTokens is the output budget kept for the assistant's
+// answer after thinking. Anthropic-compatible APIs require max_tokens to exceed
+// thinking.budget_tokens; without the room a reasoning model can spend every
+// output token on thinking and finish with stop_reason=max_tokens and no text.
+const defaultThinkingAnswerRoomTokens int64 = 8192
+
+// ensureAnswerRoom raises max_tokens when an explicit thinking budget would
+// leave no room for an answer. Clients that omit max_tokens fall back to 8192
+// while the effort table can select a 15000/30000-token budget, which otherwise
+// guarantees an empty response.
+func ensureAnswerRoom(req *MessageRequest) {
+	if req == nil || req.Thinking == nil || req.Thinking.Type != "enabled" || req.Thinking.BudgetTokens <= 0 {
+		return
+	}
+
+	if req.MaxTokens > req.Thinking.BudgetTokens {
+		return
+	}
+
+	req.MaxTokens = req.Thinking.BudgetTokens + defaultThinkingAnswerRoomTokens
 }
 
 // defaultAnthropicMaxTokens is used when the client omitted an output limit and

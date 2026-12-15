@@ -207,7 +207,12 @@ func TestAnthropicTransformers_Integration(t *testing.T) {
 			err = json.Unmarshal(outboundReq.Body, &anthropicReq)
 			require.NoError(t, err)
 			require.Equal(t, tt.expectedModel, anthropicReq.Model)
-			require.Equal(t, tt.expectedMaxTokens, anthropicReq.MaxTokens)
+
+			// Outbound widens max_tokens when the thinking budget leaves no room
+			// for an answer; inbound keeps the client's value.
+			wantOutbound := MessageRequest{MaxTokens: tt.expectedMaxTokens, Thinking: anthropicReq.Thinking}
+			ensureAnswerRoom(&wantOutbound)
+			require.Equal(t, wantOutbound.MaxTokens, anthropicReq.MaxTokens)
 
 			// Verify thinking display round-trip
 			if tt.expectedThinkingDisplay != "" {
@@ -507,6 +512,10 @@ func TestTransformRequest_Integration(t *testing.T) {
 
 			err := xtest.LoadTestData(t, tt.requestFile, &wantReq)
 			require.NoError(t, err)
+
+			// Outbound widens max_tokens when the thinking budget leaves no room
+			// for an answer; mirror that rule on the golden request.
+			ensureAnswerRoom(&wantReq)
 
 			var buf bytes.Buffer
 
