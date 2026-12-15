@@ -1209,6 +1209,56 @@ func TestResolveMaxTokens(t *testing.T) {
 	}
 }
 
+func TestConvertToAnthropicRequest_EnsuresAnswerRoomAfterThinking(t *testing.T) {
+	tests := []struct {
+		name     string
+		chatReq  *llm.Request
+		expected int64
+	}{
+		{
+			name:     "raises the 8192 fallback above a medium thinking budget",
+			chatReq:  &llm.Request{ReasoningEffort: llm.ReasoningEffortMedium},
+			expected: 15000 + defaultThinkingAnswerRoomTokens,
+		},
+		{
+			name: "raises a small explicit cap above a high thinking budget",
+			chatReq: &llm.Request{
+				MaxTokens:       lo.ToPtr(int64(8000)),
+				ReasoningEffort: llm.ReasoningEffortHigh,
+			},
+			expected: 30000 + defaultThinkingAnswerRoomTokens,
+		},
+		{
+			name: "keeps a cap that already leaves room",
+			chatReq: &llm.Request{
+				MaxTokens:       lo.ToPtr(int64(64000)),
+				ReasoningEffort: llm.ReasoningEffortHigh,
+			},
+			expected: 64000,
+		},
+		{
+			name:     "keeps the cap when thinking is disabled",
+			chatReq:  &llm.Request{ReasoningEffort: llm.ReasoningEffortNone},
+			expected: 8192,
+		},
+		{
+			name: "raises a small cap above a native thinking budget",
+			chatReq: &llm.Request{
+				MaxTokens:       lo.ToPtr(int64(4096)),
+				ReasoningBudget: lo.ToPtr(int64(10000)),
+			},
+			expected: 10000 + defaultThinkingAnswerRoomTokens,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := convertToAnthropicRequestWithConfig(tt.chatReq, &Config{Type: PlatformVolcengine})
+			require.Equal(t, tt.expected, result.MaxTokens)
+		})
+	}
+}
+
 func TestConvertToAnthropicRequest_ParallelToolCalls(t *testing.T) {
 	tools := []llm.Tool{
 		{Type: llm.ToolTypeFunction, Function: llm.Function{Name: "lookup"}},
