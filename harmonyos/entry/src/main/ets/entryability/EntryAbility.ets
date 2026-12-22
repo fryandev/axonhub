@@ -13,20 +13,23 @@ export default class EntryAbility extends UIAbility {
   private windowStageRef?: window.WindowStage;
   private mainWindowRef?: window.Window;
   private allowTerminate: boolean = false;
+  private statusBarAdded: boolean = false;
 
   onPrepareToTerminate(): boolean {
     if (this.allowTerminate) {
       return false;
     }
-    hilog.info(DOMAIN, TAG, 'onPrepareToTerminate: cancel close, keep service running in background');
-    try {
-      const mw = this.mainWindowRef || (this.windowStageRef ? this.windowStageRef.getMainWindowSync() : undefined);
-      mw?.minimize().catch((e: BusinessError) => {
-        hilog.error(DOMAIN, TAG, 'minimize on close error: %{public}s', JSON.stringify(e));
-      });
-    } catch (e) {
-      hilog.error(DOMAIN, TAG, 'minimize exception: %{public}s', JSON.stringify(e));
-    }
+    hilog.info(DOMAIN, TAG, 'onPrepareToTerminate: hideAbility to status bar, keep gateway running');
+    this.context.hideAbility().then(() => {
+      hilog.info(DOMAIN, TAG, 'hideAbility ok');
+    }).catch((e: BusinessError) => {
+      hilog.error(DOMAIN, TAG, 'hideAbility error: %{public}s', JSON.stringify(e));
+      try {
+        const mw = this.mainWindowRef || (this.windowStageRef ? this.windowStageRef.getMainWindowSync() : undefined);
+        mw?.minimize().catch(() => {});
+      } catch (_) {
+      }
+    });
     return true;
   }
 
@@ -68,6 +71,11 @@ export default class EntryAbility extends UIAbility {
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     this.saveImportUrl(want);
     void this.setupStatusBar();
+    this.context.showAbility().then(() => {
+      hilog.info(DOMAIN, TAG, 'showAbility ok');
+    }).catch((e: BusinessError) => {
+      hilog.error(DOMAIN, TAG, 'showAbility error: %{public}s', JSON.stringify(e));
+    });
     try {
       if (this.windowStageRef) {
         this.windowStageRef.getMainWindowSync().show().catch((e: BusinessError) => {
@@ -124,14 +132,19 @@ export default class EntryAbility extends UIAbility {
   }
 
   async setupStatusBar(): Promise<void> {
+    if (this.statusBarAdded) {
+      return;
+    }
     try {
       const resourceMgr = this.context.resourceManager;
       const whiteData = resourceMgr.getRawFileContentSync('statusbar_white.svg');
       const blackData = resourceMgr.getRawFileContentSync('statusbar_black.svg');
       const whiteSource = image.createImageSource(whiteData.buffer as ArrayBuffer);
       const blackSource = image.createImageSource(blackData.buffer as ArrayBuffer);
-      const whitePix = await whiteSource.createPixelMap();
-      const blackPix = await blackSource.createPixelMap();
+      const whitePix = await whiteSource.createPixelMap({ desiredSize: { width: 48, height: 48 } });
+      const blackPix = await blackSource.createPixelMap({ desiredSize: { width: 48, height: 48 } });
+      const wInfo = whitePix.getImageInfoSync();
+      hilog.info(DOMAIN, TAG, 'statusbar pixelmap size: %{public}d x %{public}d', wInfo.size.width, wInfo.size.height);
 
       const icon: statusBarManager.StatusBarIcon = {
         white: whitePix,
@@ -166,6 +179,7 @@ export default class EntryAbility extends UIAbility {
         hoverTips: 'AxonHub 本地网关'
       };
       statusBarManager.addToStatusBar(this.context, item);
+      this.statusBarAdded = true;
       hilog.info(DOMAIN, TAG, 'status bar icon added');
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'status bar setup failed: %{public}s', JSON.stringify(e));
