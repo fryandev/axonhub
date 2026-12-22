@@ -46,6 +46,21 @@ export default class EntryAbility extends UIAbility {
     }
   };
 
+  private iconClickHandler = (_data: emitter.EventData): void => {
+    hilog.info(DOMAIN, TAG, 'statusBarIconClick: show main window directly');
+    this.context.showAbility().then(() => {
+      hilog.info(DOMAIN, TAG, 'icon click showAbility ok');
+    }).catch((e: BusinessError) => {
+      hilog.error(DOMAIN, TAG, 'icon click showAbility error: %{public}s', JSON.stringify(e));
+      this.context.startAbility({
+        bundleName: this.context.applicationInfo.name,
+        abilityName: 'EntryAbility'
+      }).catch((e2: BusinessError) => {
+        hilog.error(DOMAIN, TAG, 'icon click startAbility fallback error: %{public}s', JSON.stringify(e2));
+      });
+    });
+  };
+
   exitService(): void {
     this.allowTerminate = true;
     backgroundTaskManager.stopBackgroundRunning(this.context).catch(() => {});
@@ -61,6 +76,7 @@ export default class EntryAbility extends UIAbility {
     this.saveImportUrl(want);
     try {
       statusBarManager.on('rightMenuClick', this.rightMenuHandler);
+      statusBarManager.on('statusBarIconClick', this.iconClickHandler);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'rightMenuClick on failed: %{public}s', JSON.stringify(e));
     }
@@ -102,6 +118,7 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, TAG, '%{public}s', 'Ability onDestroy');
     try {
       statusBarManager.off('rightMenuClick', this.rightMenuHandler);
+      statusBarManager.off('statusBarIconClick', this.iconClickHandler);
     } catch (_) {
     }
   }
@@ -151,9 +168,9 @@ export default class EntryAbility extends UIAbility {
         black: blackPix
       };
       const operation: statusBarManager.QuickOperation = {
-        abilityName: 'MyStatusBarViewAbility',
+        abilityName: '',
         title: 'AxonHub',
-        height: 120,
+        height: 1,
         moduleName: 'entry'
       };
       const menuAction: statusBarManager.StatusBarMenuAction = {
