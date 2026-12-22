@@ -176,7 +176,7 @@ export default class EntryAbility extends UIAbility {
     const wantAgentInfo: wantAgent.WantAgentInfo = {
       wants: [
         {
-          bundleName: 'com.axonhub.hmos',
+          bundleName: this.context.applicationInfo.name,
           abilityName: 'EntryAbility'
         }
       ],

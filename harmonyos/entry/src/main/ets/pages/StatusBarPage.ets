@@ -15,7 +15,7 @@ struct StatusBarPage {
         .onClick(() => {
           const ctx = this.getUIContext().getHostContext() as common.UIExtensionContext;
           const want: Want = {
-            bundleName: 'com.axonhub.hmos',
+            bundleName: ctx.applicationInfo.name,
             abilityName: 'EntryAbility'
           };
           ctx.startAbility(want).catch((e: Error) => {
