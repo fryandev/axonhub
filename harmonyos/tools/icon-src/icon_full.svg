@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="0" y="0" width="1024" height="1024" rx="224" ry="224" fill="url(#bg)"/>
+  <defs>
+      <linearGradient id="spoke" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#38BDF8"/>
+        <stop offset="1" stop-color="#818CF8"/>
+      </linearGradient>
+      <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#22D3EE"/>
+        <stop offset="1" stop-color="#6366F1"/>
+      </linearGradient>
+      <radialGradient id="bg" cx="0" cy="0" r="1">
+        <stop offset="0" stop-color="#0A1430"/>
+        <stop offset="1" stop-color="#0D4F63"/>
+      </radialGradient>
+    </defs>
+  <circle cx="512" cy="512" r="318" fill="none" stroke="#67E8F9" stroke-opacity="0.16" stroke-width="8"/>
+  <line x1="512" y1="512" x2="512.0" y2="277.0" stroke="url(#spoke)" stroke-width="34" stroke-linecap="round"/>
+    <line x1="512" y1="512" x2="715.5" y2="394.5" stroke="url(#spoke)" stroke-width="34" stroke-linecap="round"/>
+    <line x1="512" y1="512" x2="715.5" y2="629.5" stroke="url(#spoke)" stroke-width="34" stroke-linecap="round"/>
+    <line x1="512" y1="512" x2="512.0" y2="747.0" stroke="url(#spoke)" stroke-width="34" stroke-linecap="round"/>
+    <line x1="512" y1="512" x2="308.5" y2="629.5" stroke="url(#spoke)" stroke-width="34" stroke-linecap="round"/>
+    <line x1="512" y1="512" x2="308.5" y2="394.5" stroke="url(#spoke)" stroke-width="34" stroke-linecap="round"/>
+    <circle cx="512.0" cy="277.0" r="54" fill="#38BDF8" stroke="#F0F9FF" stroke-width="8"/>
+    <circle cx="715.5" cy="394.5" r="54" fill="#818CF8" stroke="#F0F9FF" stroke-width="8"/>
+    <circle cx="715.5" cy="629.5" r="54" fill="#38BDF8" stroke="#F0F9FF" stroke-width="8"/>
+    <circle cx="512.0" cy="747.0" r="54" fill="#818CF8" stroke="#F0F9FF" stroke-width="8"/>
+    <circle cx="308.5" cy="629.5" r="54" fill="#38BDF8" stroke="#F0F9FF" stroke-width="8"/>
+    <circle cx="308.5" cy="394.5" r="54" fill="#818CF8" stroke="#F0F9FF" stroke-width="8"/>
+  <circle cx="512" cy="512" r="134" fill="url(#hub)" stroke="#E0F2FE" stroke-width="10"/>
+  <circle cx="512" cy="512" r="86" fill="#0E1E42"/>
+  <circle cx="512" cy="512" r="44" fill="#67E8F9"/>
+</svg>
