@@ -1,0 +1,6 @@
+{
+  "name": "libaxonhub_native.so",
+  "version": "1.0.0",
+  "description": "AxonHub native process launcher",
+  "types": "./index.d.ts"
+}
